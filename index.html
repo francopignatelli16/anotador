@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8"><title>Anotador</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Anotador">
+<style>body{background:#231512;color:#fff4dc;font:18px system-ui}a{color:inherit}</style></head>
+<body><p><a href="truco.html">Truco</a> · <a href="chinchon.html">Chinchón</a></p>
+<script>
+let u; try { u = localStorage.getItem('ultimo'); } catch {}
+location.replace(u === 'chinchon.html' ? u : 'truco.html');
+</script></body></html>

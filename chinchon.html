@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Anotador">
+<title>Anotador de chinchón</title>
+<style>
+:root{color-scheme:light dark;--fondo:#0e4a55;--hondo:#08323b;--crema:#fff4dc;--oro:#f6bd35;--rojo:#ff7a62;--tinta:#1c1a14;--hoja:light-dark(#fff4dc,#12333a);--texto:light-dark(#1c1a14,#fff4dc);--linea:light-dark(#dcc9a3,#2f5a63);--error:light-dark(#a3211a,#ff9a86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--fondo);color:var(--crema);font:16px/1.4 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+input,select{height:44px;font-size:16px;border-radius:10px;border:1px solid var(--linea);background:none;padding:0 12px;width:100%}
+button{cursor:pointer;touch-action:manipulation;min-height:44px;border:0;border-radius:10px;font-weight:700;padding:0 16px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+h1,h2,.num{font-family:"Alfa Slab One",Rockwell,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:4px;padding:6px 8px 6px 16px;background:var(--hondo)}
+header h1{font-size:19px;flex:1}
+header button{background:none;padding:0 8px}
+main{flex:1;min-height:0;overflow-y:auto;padding:4px 16px 24px}
+main>*{max-width:760px;margin-inline:auto}
+.j{padding:14px 0 12px;border-bottom:1px solid #fff4dc2e}
+.j .l{display:flex;align-items:baseline;gap:12px}
+.j b{font-size:20px;flex:1;overflow-wrap:anywhere}
+.j .num{font-size:42px}
+.j p{margin:0;font-size:15px}
+.pista{height:14px;border-radius:7px;background:var(--hondo);margin:9px 14px 12px 0;position:relative}
+.pista i{display:block;height:100%;min-width:0;border-radius:7px;background:var(--crema);transition:width .4s ease-out;position:relative}
+.pista svg{position:absolute;right:-14px;top:-7px;width:28px;height:28px}
+.peligro .pista i,.fuera .pista i{background:var(--rojo)}
+.fuera b,.fuera .num{color:#fff4dcb3}
+.fuera .num{text-decoration:line-through;text-decoration-thickness:3px}
+.j .re{background:var(--oro);color:var(--tinta);margin-top:8px}
+#vacio{padding:36px 0 8px;text-align:center}
+#vacio svg{width:min(46vw,190px);height:auto}
+#vacio h2{font-size:32px;margin:18px 0 8px}
+#vacio p{margin:0 auto;max-width:32ch}
+#alta{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 4px}
+#alta input{border-color:#fff4dc80}
+#alta input::placeholder{color:#fff4dcbf}
+#nuevo{flex:1 1 150px}
+#entra{display:flex;align-items:center;gap:8px;order:3;flex:1 1 100%}
+#entra input{width:84px}
+#alta button{background:var(--crema);color:var(--tinta)}
+#aviso{flex:1 1 100%;order:4;margin:0;font-weight:600;color:var(--oro)}
+#aviso:empty{display:none}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="oro" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#b9781a"/><circle cx="50" cy="48" r="46" fill="#f6bd35"/><circle cx="50" cy="48" r="36" fill="none" stroke="#b9781a" stroke-width="3"/><g fill="#d63a2c"><ellipse cx="50" cy="29" rx="8" ry="13"/><ellipse cx="50" cy="67" rx="8" ry="13"/><ellipse cx="31" cy="48" rx="13" ry="8"/><ellipse cx="69" cy="48" rx="13" ry="8"/></g><circle cx="50" cy="48" r="9" fill="#fff4dc"/><path d="M14 34A40 40 0 0 1 42 9" fill="none" stroke="#fff4dc" stroke-width="5" stroke-linecap="round" opacity=".7"/></symbol>
+</defs></svg>
+<div id="app">
+  <header>
+    <h1 id="tit">Chinchón a 101</h1>
+    <button id="deshacer">Deshacer</button>
+    <button id="abrirAj">Ajustes</button>
+  </header>
+  <main>
+    <div id="vacio"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#oro"/></svg><h2>¿Quiénes juegan?</h2><p>Agregá a cada jugador. Con dos ya se puede empezar.</p></div>
+    <div id="lista"></div>
+    <form id="alta" autocomplete="off">
+      <input id="nuevo" maxlength="16" placeholder="Nombre del jugador" aria-label="Nombre del jugador nuevo" enterkeyhint="done">
+      <button>Agregar</button>
+      <label id="entra" for="con">Entra con <input id="con" inputmode="numeric" maxlength="3"> puntos</label>
+      <p id="aviso" role="status"></p>
+    </form>
+<style>
+#manos h2{font-size:22px;margin:28px 0 2px}
+#manos p{margin:0 0 8px;font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:0 10px;height:44px;text-align:right;border-bottom:1px solid #fff4dc2e;white-space:nowrap}
+th{font-size:14px}
+th:first-child,td.name{position:sticky;left:0;background:var(--fondo);text-align:left;padding-left:0}
+td.name button{background:var(--hondo);padding:0 12px;min-width:44px;min-height:38px}
+td.ev{text-align:left;font-size:14px;padding-left:0}
+footer{padding:10px 16px 14px;background:var(--hondo)}
+footer button{display:block;width:100%;max-width:760px;margin:auto;min-height:54px;font-size:19px;background:var(--oro);color:var(--tinta)}
+</style>
+    <section id="manos"><h2>Manos</h2><p>Tocá el número de una mano para corregirla.</p><div class="scroll"><table id="tabla"></table></div></section>
+  </main>
+  <footer><button id="anotar">Anotar mano</button></footer>
+</div>
+
+<link rel="stylesheet" href="app.css">
+<nav id="juegos" aria-label="Juego"><a href="truco.html">Truco</a><a href="chinchon.html" aria-current="page">Chinchón</a></nav>
+
+<style>
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;max-height:92%;background:var(--hoja);color:var(--texto);border-radius:18px 18px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#04191eb8}
+.hoja{padding:18px 16px 20px}
+.cab{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.cab h2{font-size:24px;flex:1}
+.sec,.cab button{background:var(--linea)}
+.prin{width:100%;min-height:52px;font-size:18px;background:var(--oro);color:#1c1a14;margin-top:14px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 84px 72px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--linea)}
+.f label{font-weight:600;overflow-wrap:anywhere}
+.f input{text-align:center;font-weight:700;font-size:18px}
+.f button{background:var(--linea);padding:0}
+.f button[aria-pressed=true]{background:var(--oro);color:#1c1a14}
+.aj{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 0;border-top:1px solid var(--linea)}
+.aj input,.aj select{width:auto;flex:0 1 170px}
+.aj select{background:var(--hoja)}
+.aj #lim{flex:0 0 84px;width:84px;text-align:center}
+.aj .nm{flex:1 1 140px}
+.aj .sec{flex:0 1 auto}
+.er{margin:12px 0 0;font-weight:600;color:var(--error)}.er:empty{display:none}
+#dGana{margin:auto;width:calc(100% - 32px);max-width:400px;border-radius:18px;background:var(--oro);color:var(--tinta)}
+#dGana .hoja{padding:26px 20px 14px;text-align:center}
+#dGana svg{width:84px;height:84px}
+#dGana h2{font-size:34px;margin:10px 0 4px;overflow-wrap:anywhere}
+#dGana ol{list-style:none;margin:16px 0 0;padding:0}
+#dGana li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #1c1a1440;font-weight:600;text-align:left}
+#dGana .prin{background:var(--tinta);color:var(--crema)}
+#dGana .des{background:none;width:100%;margin-top:6px}
+</style>
+<dialog id="dMano" aria-labelledby="mTit"><form class="hoja" id="fMano" autocomplete="off" novalidate>
+  <div class="cab"><h2 id="mTit"></h2><button type="button" data-cerrar>Cerrar</button></div>
+  <div id="mLista"></div>
+  <label class="aj" for="mCh" style="margin-top:6px">Hizo chinchón <select id="mCh"></select></label>
+  <p class="er" id="mEr" role="alert"></p>
+  <button class="prin">Guardar mano</button>
+</form></dialog>
+
+<dialog id="dAj" aria-labelledby="aTit"><div class="hoja">
+  <div class="cab"><h2 id="aTit">Ajustes</h2><button data-cerrar>Listo</button></div>
+  <label class="aj" for="lim">Queda afuera al llegar a <input id="lim" inputmode="numeric" maxlength="3"></label>
+  <div id="aJug"></div>
+  <div class="aj"><button class="sec" id="nueva">Empezar de cero</button><button class="sec" id="borrarW">Borrar partidas ganadas</button></div>
+</div></dialog>
+
+<dialog id="dGana" aria-labelledby="gTit"><div class="hoja">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#oro"/></svg>
+  <h2 id="gTit"></h2><div id="gPor"></div><ol id="gLista"></ol>
+  <button class="prin" id="otra">Jugar otra</button><button class="des" id="gDes">Deshacer lo último</button>
+</div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), KEY='chinchon-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const menos=n=>String(n).replace('-','−');
+// ev: lista de hechos en orden. Los totales siempre se recalculan desde ahí.
+//   {k:'entra',id,v} {k:'mano',p:{id:puntos},ch:id} {k:'re',id,v} {k:'sale',id}
+let S={sig:1,nom:{},ev:[],w:{},lim:101,ant:null,dr:null};
+let pct={};
+
+function calc(){
+  const J=new Map();let n=0,ch=null;
+  for(const e of S.ev){
+    const j=J.get(e.id);
+    if(e.k==='entra')J.set(e.id,{id:e.id,t:e.v,re:0});
+    else if(e.k==='re'&&j){j.t=e.v;j.out=false;j.re++}
+    else if(e.k==='sale'&&j)j.sale=true;
+    else if(e.k==='mano'){
+      n++;
+      for(const id in e.p){const x=J.get(+id);if(x)x.t+=e.p[id]}
+      for(const x of J.values())if(x.t>=S.lim)x.out=true;
+      if(e.ch)ch=e.ch;
+    }
+  }
+  const L=[...J.values()].filter(x=>!x.sale),A=L.filter(x=>!x.out);
+  let G=[];
+  if(ch&&L.some(x=>x.id===ch))G=[ch];
+  else if(n&&L.length>1&&A.length<2){
+    const m=Math.min(...L.map(x=>x.t));
+    G=A.length?[A[0].id]:L.filter(x=>x.t===m).map(x=>x.id);
+  }
+  return{L,A,G,n,ch,max:A.length?Math.max(...A.map(x=>x.t)):0};
+}
+const ganados=id=>S.w[id]||0;
+const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
+  window.webkit?.messageHandlers?.guardar?.postMessage({k:KEY,v:JSON.stringify(S)})};
+
+function pintar(){
+  const c=calc(),{L,A,G,n}=c,min=Math.min(...A.map(x=>x.t));
+  $('tit').textContent=`Chinchón a ${S.lim}`;
+  $('deshacer').disabled=!S.ev.length&&!S.ant;
+  $('vacio').hidden=L.length>0;$('manos').hidden=!n;
+  $('entra').style.display=n?'':'none';
+  if(document.activeElement!==$('con'))$('con').value=Math.max(0,c.max);
+  $('anotar').disabled=A.length<2;
+  $('anotar').textContent=L.length<2?'Agregá al menos dos jugadores':`Anotar mano ${n+1}`;
+  $('lista').innerHTML=L.map(x=>{
+    const q=S.lim-x.t,w=ganados(x.id),to=Math.max(0,Math.min(100,x.t/S.lim*100));
+    const d=[x.out?'Afuera':(n&&x.t===min&&A.filter(y=>y.t===min).length===1?'Va ganando, le quedan ':'Le quedan ')+q];
+    if(x.re)d.push(x.re===1?'1 reenganche':`${x.re} reenganches`);
+    if(w)d.push(w===1?'1 partida ganada':`${w} partidas ganadas`);
+    return `<div class="j ${x.out?'fuera':to>=75?'peligro':''}"><div class="l"><b>${esc(S.nom[x.id])}</b><span class="num">${menos(x.t)}</span></div>
+<div class="pista"><i data-to="${to}" data-id="${x.id}" style="width:${pct[x.id]??to}%"><svg aria-hidden="true"><use href="#oro"/></svg></i></div><p>${d.join(' · ')}</p>${x.out&&A.length>1&&!G.length?`<button class="re" data-re="${x.id}">Reenganchar con ${menos(c.max)}</button>`:''}</div>`}).join('');
+  requestAnimationFrame(()=>{for(const i of document.querySelectorAll('.pista i')){i.style.width=i.dataset.to+'%';pct[i.dataset.id]=+i.dataset.to}});
+  let k=0;
+  $('tabla').innerHTML=`<thead><tr><th>Mano</th>${L.map(x=>`<th>${esc(S.nom[x.id])}</th>`).join('')}</tr></thead><tbody>`+S.ev.map((e,i)=>
+    e.k==='mano'?`<tr><td class="name"><button data-ed="${i}" aria-label="Corregir la mano ${++k}">${k}</button></td>${L.map(x=>`<td>${e.ch===x.id?'Chinchón':x.id in e.p?menos(e.p[x.id]):'–'}</td>`).join('')}</tr>`
+    :e.k==='entra'&&!k?'':`<tr><td class="ev" colspan="${L.length+1}">${esc(S.nom[e.id])} ${e.k==='sale'?'dejó la mesa':(e.k==='re'?'se reenganchó con ':'entró con ')+menos(e.v)}</td></tr>`).reverse().join('')+'</tbody>';
+  if(document.activeElement!==$('lim'))$('lim').value=S.lim;
+  if(!$('aJug').contains(document.activeElement)||$('aJug').children.length!==L.length)
+    $('aJug').innerHTML=L.map(x=>`<div class="aj"><input class="nm" id="nm${x.id}" data-nm="${x.id}" maxlength="16" value="${esc(S.nom[x.id])}" aria-label="Nombre de ${esc(S.nom[x.id])}"><button class="sec" data-quitar="${x.id}" aria-label="Quitar a ${esc(S.nom[x.id])}">Quitar</button></div>`).join('');
+  if(G.length){
+    const N=G.map(i=>S.nom[i]);
+    $('gTit').textContent=G.length>1?`Empate: ${N.join(' y ')}`:`Ganó ${N[0]}`;
+    $('gPor').textContent=c.ch===G[0]?'Hizo chinchón':A.length?'Es el único que sigue en juego':'Quedaron todos afuera: gana el que tiene menos';
+    $('gLista').innerHTML=[...L].sort((a,b)=>G.includes(b.id)-G.includes(a.id)||a.t-b.t).map(x=>`<li><span>${esc(S.nom[x.id])}</span><span>${menos(x.t)}</span></li>`).join('');
+    if(!$('dGana').open){$('dAj').close();$('dGana').showModal()}
+  }else if($('dGana').open)$('dGana').close();
+  guardar();
+}
+const hecho=e=>{S.ev.push(e);pintar()};
+function deshacer(){
+  if(S.ant&&S.ev.length<=S.ant.n){S.ev=S.ant.ev;S.w=S.ant.w;S.ant=null}
+  else S.ev.pop();
+  S.dr=null;pintar();
+}
+function nueva(){
+  const{L,G}=calc(),w={...S.w};
+  for(const g of G)w[g]=(w[g]||0)+1;
+  S.ant={ev:S.ev,w:S.w,n:L.length};
+  S.w=w;S.dr=null;S.ev=L.map(x=>({k:'entra',id:x.id,v:0}));pintar();
+}
+
+// Hoja para anotar o corregir una mano (i = posición en S.ev, o null si es nueva)
+function abrirMano(i){
+  const{A,L,n}=calc(),e=i==null?null:S.ev[i];
+  const ids=e?Object.keys(e.p).map(Number):A.map(x=>x.id);
+  if(!S.dr||S.dr.i!==i)S.dr={i,v:e?Object.fromEntries(ids.map(d=>[d,String(e.p[d])])):{},ch:e?.ch||0};
+  const num=e?S.ev.slice(0,i+1).filter(x=>x.k==='mano').length:n+1;
+  $('mTit').textContent=e?`Corregir mano ${num}`:`Mano ${num}`;
+  $('mEr').textContent='';
+  $('mLista').innerHTML=ids.map(d=>`<div class="f"><label for="pt${d}">${esc(S.nom[d])}</label><input id="pt${d}" data-pt="${d}" inputmode="numeric" maxlength="3" placeholder="Puntos" style="font-size:16px" value="${esc(S.dr.v[d]??'')}"><button type="button" data-m10="${d}" aria-label="Menos diez para ${esc(S.nom[d])}">−10</button></div>`).join('');
+  $('mCh').innerHTML='<option value="0">Nadie</option>'+ids.map(d=>`<option value="${d}">${esc(S.nom[d])}</option>`).join('');
+  $('mCh').value=S.dr.ch;marcar();
+  $('dMano').showModal();$('mLista').querySelector('input')?.focus();
+}
+function marcar(){for(const b of $('mLista').querySelectorAll('button'))b.setAttribute('aria-pressed',$('pt'+b.dataset.m10).value.trim()==='-10')}
+$('mLista').oninput=e=>{S.dr.v[e.target.dataset.pt]=e.target.value;$('mEr').textContent='';marcar();guardar()};
+$('mLista').onclick=e=>{const d=e.target.dataset.m10;if(!d)return;const i=$('pt'+d);i.value=i.value.trim()==='-10'?'':'-10';S.dr.v[d]=i.value;$('mEr').textContent='';marcar();guardar()};
+$('mLista').onkeydown=e=>{
+  if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
+  const I=[...$('mLista').querySelectorAll('input')],s=I[I.indexOf(e.target)+1];
+  if(s){e.preventDefault();s.focus()}
+};
+$('mCh').onchange=e=>{S.dr.ch=+e.target.value;guardar()};
+$('fMano').onsubmit=e=>{
+  e.preventDefault();
+  const p={},ch=+$('mCh').value;
+  for(const i of $('mLista').querySelectorAll('input')){
+    const d=+i.dataset.pt,t=i.value.trim().replace('−','-');
+    const mal=t===''?!ch&&`Faltan los puntos de ${S.nom[d]}.`:!/^(-10|\d{1,3})$/.test(t)&&`Los puntos de ${S.nom[d]} tienen que ser un número, o −10.`;
+    if(mal){$('mEr').textContent=mal;i.focus();return}
+    p[d]=t===''?0:+t;
+  }
+  const m={k:'mano',p,ch},i=S.dr.i;
+  S.dr=null;$('dMano').close();
+  if(i==null)hecho(m);else{S.ev[i]=m;pintar()}
+};
+
+const libre=(s,id)=>!calc().L.some(x=>x.id!==id&&S.nom[x.id].toLowerCase()===s.toLowerCase());
+$('alta').onsubmit=e=>{
+  e.preventDefault();
+  const s=$('nuevo').value.trim(),{n}=calc(),v=n?parseInt($('con').value,10)||0:0;
+  $('aviso').textContent=!s?'Escribí un nombre.':!libre(s)?`Ya hay alguien que se llama ${s}.`:v>=S.lim?`Tiene que entrar con menos de ${S.lim}.`:'';
+  if($('aviso').textContent){$('nuevo').focus();return}
+  const id=S.sig++;S.nom[id]=s;$('nuevo').value='';hecho({k:'entra',id,v});
+  if(!n)$('nuevo').focus();
+  $('alta').scrollIntoView({block:'nearest'});
+};
+$('nuevo').oninput=()=>{$('aviso').textContent=''};
+$('lista').onclick=e=>{const d=e.target.dataset.re;if(d)hecho({k:'re',id:+d,v:calc().max})};
+$('tabla').onclick=e=>{const d=e.target.dataset.ed;if(d)abrirMano(+d)};
+$('anotar').onclick=()=>abrirMano(null);
+$('deshacer').onclick=$('gDes').onclick=deshacer;
+$('otra').onclick=nueva;
+$('nueva').onclick=()=>{$('dAj').close();if(calc().n)nueva()};
+$('borrarW').onclick=()=>{S.w={};pintar()};
+$('abrirAj').onclick=()=>$('dAj').showModal();
+$('lim').onchange=e=>{const v=parseInt(e.target.value,10);if(v>=10)S.lim=v;e.target.value=S.lim;pintar()};
+$('aJug').onchange=e=>{const id=+e.target.dataset.nm,s=e.target.value.trim();if(!id)return;if(s&&libre(s,id))S.nom[id]=s;e.target.value=S.nom[id];pintar()};
+$('aJug').onclick=e=>{const d=e.target.dataset.quitar;if(d){S.dr=null;hecho({k:'sale',id:+d})}};
+$('dGana').addEventListener('cancel',e=>e.preventDefault());
+for(const d of[$('dMano'),$('dAj')])d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-cerrar]'))d.close()});
+
+{
+  let g=null;
+  try{g=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(g&&Array.isArray(g.ev))S={...S,...g};
+  pintar();
+}
+}
+</script>
+<script src="app.js"></script>
+</body>
+</html>

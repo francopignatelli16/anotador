@@ -1,0 +1,16 @@
+/* Tipografías locales, barra inferior y márgenes de pantalla: compartido por los dos anotadores */
+@font-face{font-family:"Alfa Slab One";src:url(alfa.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Archivo;src:url(archivo-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Archivo;src:url(archivo-600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:Archivo;src:url(archivo-700.woff2) format("woff2");font-weight:700}
+html{-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:flex;flex-direction:column}
+input{-webkit-user-select:text;user-select:text}
+body #app{flex:1;height:auto;min-height:0}
+body header{padding-top:calc(6px + env(safe-area-inset-top,0px))}
+#juegos{display:grid;grid-template-columns:1fr 1fr;background:#140d0b;padding-bottom:env(safe-area-inset-bottom,0px)}
+#juegos a{color:#fff4dc;text-decoration:none;text-align:center;font-weight:700;line-height:48px;border-top:3px solid transparent}
+#juegos a[aria-current]{border-color:#f6bd35}
+#juegos a:not([aria-current]){color:#fff4dcb3}
+.hoja{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}
+#dGana .hoja{padding-bottom:16px!important}
